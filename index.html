@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini Enterprise Awareness: 2-Hour Hybrid Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Mobile / Compact Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <!-- Obsidian Left Flight-Itinerary Rail -->
+    <aside class="sidebar" id="sidebar" aria-label="Workshop Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-sparkle" aria-hidden="true">✦</span>
+          <div class="brand-copy">
+            <div class="brand-eyebrow">WORKSHOP STUDIO</div>
+            <div class="brand-title">Gemini Enterprise</div>
+            <div class="brand-subtitle">Awareness · 2h Hybrid</div>
+          </div>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebar-close" type="button" aria-label="Close navigation menu">
+          ✕
+        </button>
+      </div>
+
+      <div id="facilitator-banner" class="facilitator-banner" hidden>
+        <span class="facilitator-dot" aria-hidden="true"></span>
+        <span>Director Mode · Facilitator</span>
+      </div>
+
+      <div class="sidebar-section-label">Flight Itinerary</div>
+      <nav class="sidebar-nav" id="sidebar-nav" aria-label="Workshop sections">
+        <!-- Populated dynamically by app.js -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-progress-row">
+          <span class="sidebar-progress-label">Workshop Progress</span>
+          <span class="sidebar-progress-value" id="sidebar-progress-value">1 / 8</span>
+        </div>
+        <div class="sidebar-progress-track" aria-hidden="true">
+          <div class="sidebar-progress-fill" id="sidebar-progress-fill" style="width: 12.5%"></div>
+        </div>
+        <div class="sidebar-footer-bottom">
+          <div class="sidebar-meta">
+            <strong>120 min</strong> · In-Person + Meet
+          </div>
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme" title="Switch between Paper and Night theme">
+            <span class="theme-toggle-icon" id="theme-toggle-icon" aria-hidden="true">☾</span>
+            <span id="theme-toggle-label">Night</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Studio Stage -->
+    <div class="workspace">
+      <!-- Translucent Stage Topbar with Chronograph Timer (NO Facilitator toggle here) -->
+      <header class="topbar" id="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+              ☰
+            </button>
+            <div class="topbar-title-group">
+              <div class="topbar-kicker">
+                <span class="topbar-chapter" id="topbar-chapter">00</span>
+                <span class="topbar-badge" id="topbar-time-badge">00:00 – 02:00</span>
+              </div>
+              <h1 class="topbar-title" id="topbar-title">Workshop Overview &amp; Agenda</h1>
+            </div>
+          </div>
+
+          <!-- Precision Chronograph Countdown Timer -->
+          <div class="timer-widget" id="timer-widget" role="region" aria-label="Module Countdown Timer">
+            <div class="timer-presets" id="timer-presets" aria-label="Timer presets">
+              <!-- Populated dynamically per module -->
+            </div>
+            <div class="timer-core">
+              <div class="timer-dial" aria-hidden="true">
+                <svg viewBox="0 0 36 36" class="timer-ring-svg">
+                  <circle class="timer-ring-track" cx="18" cy="18" r="15"></circle>
+                  <circle class="timer-ring-progress" id="timer-ring-progress" cx="18" cy="18" r="15"></circle>
+                </svg>
+              </div>
+              <span class="timer-display" id="timer-display" aria-live="off">15:00</span>
+              <div class="timer-controls">
+                <button type="button" class="timer-btn timer-btn-primary" id="timer-toggle">Start</button>
+                <button type="button" class="timer-btn timer-btn-ghost" id="timer-reset" title="Reset timer" aria-label="Reset timer">↺</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="journey-ribbon" aria-hidden="true">
+          <div class="journey-ribbon-fill" id="journey-progress" style="width: 12.5%"></div>
+        </div>
+      </header>
+
+      <!-- Main Editorial Content Container -->
+      <main class="main-content" id="main-content" tabindex="-1">
+        <!-- Rendered dynamically by app.js -->
+      </main>
+
+      <!-- Studio Footer -->
+      <footer class="app-footer" id="app-footer">
+        <div class="footer-inner">
+          <span class="footer-note">✦ Gemini Enterprise Awareness Workshop · Single Source of Truth</span>
+          <div class="footer-actions" id="footer-actions">
+            <!-- Subtle switch-back link rendered ONLY in Facilitator View -->
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
