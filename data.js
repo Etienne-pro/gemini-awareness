@@ -163,7 +163,7 @@ window.WORKSHOP_DATA = {
     },
     {
       name: "Gemini Enterprise Learning Hub",
-      url: "https://cloud.google.com/gemini/learning-hub?hl=fr",
+      url: "https://cloud.google.com/gemini/learning-hub",
       placement: "Module 5 (Presentation) & Follow-up Reading",
       howToUse: "Explore the Prompt Guide for Gemini Enterprise from Module 5, plus the FAQ, Guidebook, Business/Standard & Plus docs, demos, and webinars as your post-workshop reference."
     },

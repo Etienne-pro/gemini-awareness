@@ -10,7 +10,8 @@
   const STORAGE_KEYS = {
     checklists: "gemini_workshop_checklists_v1",
     promptBuilder: "gemini_workshop_prompt_builder_v1",
-    theme: "gemini_workshop_theme_v1"
+    theme: "gemini_workshop_theme_v1",
+    visitedSections: "gemini_workshop_visited_v1"
   };
 
   const SECTION_CODES = {
@@ -54,10 +55,16 @@
     return raw === "dark" ? "dark" : "light";
   }
 
+  function sanitizeVisitedSections(raw) {
+    if (!Array.isArray(raw)) return new Set();
+    const validIds = new Set(DATA.sections.map((s) => s.id));
+    return new Set(raw.filter((id) => typeof id === "string" && validIds.has(id)));
+  }
+
   // Application State
   const state = {
     currentSectionId: "overview",
-    visitedSections: new Set(),
+    visitedSections: sanitizeVisitedSections(loadStorage(STORAGE_KEYS.visitedSections, [])),
     warmupChoice: null,
     theme: sanitizeTheme(loadStorage(STORAGE_KEYS.theme, "light")),
     timerSeconds: 120,
@@ -340,7 +347,7 @@
       els.themeToggleIcon.textContent = state.theme === "dark" ? "☀" : "☾";
     }
     if (els.themeToggleLabel) {
-      els.themeToggleLabel.textContent = state.theme === "dark" ? "Paper" : "Night";
+      els.themeToggleLabel.textContent = state.theme === "dark" ? "Light" : "Dark";
     }
     saveStorage(STORAGE_KEYS.theme, state.theme);
   }
@@ -552,7 +559,7 @@
 
       <section class="card">
         <h2>Timed Flight Plan</h2>
-        <p>Select any workshop leg below or use the obsidian rail on the left to jump straight into its exercises, prompts, and sandbox data.</p>
+        <p>Select any workshop leg below or use the navigation rail on the left to jump straight into its exercises, prompts, and sandbox data.</p>
         <div class="flight-plan">
           ${DATA.agenda
             .map((row) => {
@@ -1180,13 +1187,13 @@
         "module4PreSession",
         DATA.checklists.module4PreSession,
         "Verify the Workshop Sandbox Folder and hybrid readiness before launching the 22-minute hands-on sequence.",
-        false
+        true
       )}
 
       <section class="card" id="m4-part-a">
         <div class="subblock-header">
           <h2 style="margin:0;">Part A: Google Drive: Compare &amp; Spot Risks (7 min)</h2>
-          <button type="button" class="btn btn-secondary btn-sm" data-start-subtimer="420" data-preset-index="0">⏱ Start 7m Drive Timer</button>
+          ${IS_FACILITATOR ? '<button type="button" class="btn btn-secondary btn-sm" data-start-subtimer="420" data-preset-index="0">⏱ Start 7m Drive Timer</button>' : ""}
         </div>
         <p><strong>Goal:</strong> Use Gemini in Drive to compare two project documents and extract key differences and risks.</p>
         <ol>
@@ -1209,7 +1216,7 @@
       <section class="card" id="m4-part-b">
         <div class="subblock-header">
           <h2 style="margin:0;">Part B: Google Sheets: Summarize &amp; Surface Takeaways (8 min)</h2>
-          <button type="button" class="btn btn-secondary btn-sm" data-start-subtimer="480" data-preset-index="1">⏱ Start 8m Sheets Timer</button>
+          ${IS_FACILITATOR ? '<button type="button" class="btn btn-secondary btn-sm" data-start-subtimer="480" data-preset-index="1">⏱ Start 8m Sheets Timer</button>' : ""}
         </div>
         <p><strong>Goal:</strong> Turn raw tracking rows into a category summary and identify the top 3 takeaways.</p>
         <ol>
@@ -1232,7 +1239,7 @@
       <section class="card" id="m4-part-c">
         <div class="subblock-header">
           <h2 style="margin:0;">Part C: Google Slides: 3-Slide Outline &amp; Speaker Notes (7 min)</h2>
-          <button type="button" class="btn btn-secondary btn-sm" data-start-subtimer="420" data-preset-index="2">⏱ Start 7m Slides Timer</button>
+          ${IS_FACILITATOR ? '<button type="button" class="btn btn-secondary btn-sm" data-start-subtimer="420" data-preset-index="2">⏱ Start 7m Slides Timer</button>' : ""}
         </div>
         <p><strong>Goal:</strong> Turn your Drive findings into a 3-slide executive outline and draft speaker notes for Slide 2.</p>
         <ol>
@@ -1372,7 +1379,7 @@
 
       <section class="card">
         <h2>4-Part Prompt Formula Cheat Sheet</h2>
-        <p>Drawn from the <strong>Prompt Guide for Gemini Enterprise</strong> in the <a href="https://cloud.google.com/gemini/learning-hub?hl=fr" target="_blank" rel="noopener noreferrer">Gemini Enterprise Learning Hub</a>.</p>
+        <p>Drawn from the <strong>Prompt Guide for Gemini Enterprise</strong> in the <a href="https://cloud.google.com/gemini/learning-hub" target="_blank" rel="noopener noreferrer">Gemini Enterprise Learning Hub</a>.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1589,7 +1596,7 @@
         "closingChecklist",
         DATA.checklists.closingChecklist,
         "Confirm all final governance reminders and post-workshop links are shared before ending at 02:00.",
-        false
+        true
       )}
 
       ${renderFacilitatorBlock(
@@ -1726,21 +1733,25 @@
     const section = DATA.sections[sectionIndex] || DATA.sections[0];
     state.currentSectionId = section.id;
     state.visitedSections.add(section.id);
+    saveStorage(STORAGE_KEYS.visitedSections, Array.from(state.visitedSections));
 
-    // Update topbar & progress indicators
-    const pct = Math.round(((sectionIndex + 1) / DATA.sections.length) * 100);
+    // Update topbar & progress indicators based on actually visited sections
+    const visitedCount = state.visitedSections.size;
+    const pct = Math.round((visitedCount / DATA.sections.length) * 100);
     if (els.topbarChapter) els.topbarChapter.textContent = SECTION_CODES[section.id] || "00";
     els.topbarTimeBadge.textContent = section.time;
     els.topbarTitle.textContent = section.title;
     if (els.journeyProgress) els.journeyProgress.style.width = `${pct}%`;
     if (els.sidebarProgressFill) els.sidebarProgressFill.style.width = `${pct}%`;
     if (els.sidebarProgressValue) {
-      els.sidebarProgressValue.textContent = `${sectionIndex + 1} / ${DATA.sections.length}`;
+      els.sidebarProgressValue.textContent = `${visitedCount} / ${DATA.sections.length}`;
     }
 
-    // Reset timer to section default preset
-    setTimerPreset(section.defaultSeconds, false, 0);
-    renderTimerPresets(section);
+    // Reset timer to section default preset (Facilitator View only)
+    if (IS_FACILITATOR) {
+      setTimerPreset(section.defaultSeconds, false, 0);
+      renderTimerPresets(section);
+    }
 
     // Render sidebar active state
     renderSidebar();
@@ -1812,6 +1823,7 @@
   function configureModeUI() {
     if (IS_FACILITATOR) {
       els.facilitatorBanner.hidden = false;
+      if (els.timerWidget) els.timerWidget.hidden = false;
       const participantUrl = buildParticipantUrl(null);
       els.footerActions.innerHTML = `
         <a href="${escapeHtml(participantUrl)}" class="footer-switch-link" id="switch-to-participant">
@@ -1820,6 +1832,7 @@
       `;
     } else {
       els.facilitatorBanner.hidden = true;
+      if (els.timerWidget) els.timerWidget.hidden = true;
       els.footerActions.innerHTML = "";
     }
   }
@@ -1841,18 +1854,20 @@
       if (e.key === "Escape") closeMobileSidebar();
     });
 
-    // Timer Controls
-    els.timerToggle.addEventListener("click", toggleTimer);
-    els.timerReset.addEventListener("click", resetTimer);
-    els.timerPresets.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-preset-seconds]");
-      if (!btn) return;
-      setTimerPreset(
-        Number(btn.getAttribute("data-preset-seconds")),
-        false,
-        Number(btn.getAttribute("data-preset-index"))
-      );
-    });
+    // Timer Controls (Facilitator View only)
+    if (IS_FACILITATOR) {
+      els.timerToggle.addEventListener("click", toggleTimer);
+      els.timerReset.addEventListener("click", resetTimer);
+      els.timerPresets.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-preset-seconds]");
+        if (!btn) return;
+        setTimerPreset(
+          Number(btn.getAttribute("data-preset-seconds")),
+          false,
+          Number(btn.getAttribute("data-preset-index"))
+        );
+      });
+    }
 
     // Sidebar Navigation
     els.sidebarNav.addEventListener("click", (e) => {
@@ -1923,9 +1938,9 @@
         return;
       }
 
-      // Module 4 inline sub-timer buttons
+      // Module 4 inline sub-timer buttons (Facilitator View only)
       const subTimer = e.target.closest("[data-start-subtimer]");
-      if (subTimer) {
+      if (subTimer && IS_FACILITATOR) {
         const sec = Number(subTimer.getAttribute("data-start-subtimer"));
         const pIdx = Number(subTimer.getAttribute("data-preset-index"));
         setTimerPreset(sec, true, Number.isNaN(pIdx) ? undefined : pIdx);
